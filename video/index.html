@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video · FatedReel</title>
+  <meta name="description" content="FatedReel video bölümünde videoyu izleyin.">
+  <link rel="canonical" href="https://fatedreel.com/video/">
+  <meta name="theme-color" content="#080a0e">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #080a0e; color: #eef0f5; font-family: system-ui, sans-serif; }
+    header { max-width: 1000px; margin: auto; padding: 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    a { color: #eef0f5; text-underline-offset: 4px; }
+    .brand { color: #ff6571; font-size: 22px; font-weight: 800; letter-spacing: 2px; text-decoration: none; }
+    main { padding: 0 16px 32px; text-align: center; }
+    h1 { margin: 8px 0 20px; font-size: 26px; }
+    video { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(100svh - 180px); aspect-ratio: 9 / 16; margin: auto; background: #000; border: 1px solid #252b38; border-radius: 12px; }
+    .download { display: inline-block; margin-top: 20px; color: #b8bfd0; font-size: 16px; }
+    a:focus-visible { outline: 2px solid #ff6571; outline-offset: 5px; }
+    @media (max-width: 480px) { header { padding: 20px 16px; } .brand { font-size: 19px; } }
+  </style>
+</head>
+<body>
+  <header><a class="brand" href="/">FATEDREEL</a><a href="/icindekiler/">Tüm sayfalar</a></header>
+  <main>
+    <h1>Video</h1>
+    <video controls playsinline preload="metadata" poster="/video/poster.jpg" aria-label="Video oynatıcı">
+      <source src="/video/video.mp4" type="video/mp4">
+      Tarayıcınız video oynatmayı desteklemiyor. <a href="/video/video.mp4">Videoyu indirin.</a>
+    </video>
+    <a class="download" href="/video/video.mp4" download>Videoyu indir</a>
+  </main>
+</body>
+</html>

@@ -31,3 +31,4 @@
 /torrent /torrent/ 301
 /drone /drone/ 301
 /drone/* /drone/index.html 200
+/video /video/ 301
