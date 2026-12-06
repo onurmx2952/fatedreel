@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Okyanus — Tekne Kontrol Merkezi</title>
+  <meta name="description" content="ArduPilot SITL tekne kontrol merkezi: canlı konum, hedef ve bağlantı kaybı testleri.">
+  <link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="brand" href="./"><span class="brand-icon">◈</span> OKYANUS <small>KONTROL MERKEZİ</small></a><span class="sim-label">ARDUPILOT · SITL</span><span id="connection" role="status">PC bağlantısı bekleniyor</span></header>
+<main>
+  <section class="workspace" aria-label="Seyir haritası">
+    <div class="map-heading"><div><span class="eyebrow">SU ÜSTÜ ARACI / 001</span><h1>Rotanın kontrolü sende.</h1></div><button id="center" class="quiet">Tekneyi bul</button></div>
+    <div id="map"></div>
+    <div class="map-footer"><span id="coordinates">GPS konumu bekleniyor</span><span id="telemetry">Telemetri yok</span></div>
+    <div class="metrics"><div><span>Hız</span><strong id="speed">—</strong><small>m/s</small></div><div><span>Motor talebi</span><strong id="throttle">—</strong><small>%</small></div><div><span>GPS uydusu</span><strong id="satellites">—</strong><small id="gps">—</small></div><div><span>Yön</span><strong id="heading">—</strong><small>derece</small></div></div>
+  </section>
+  <aside>
+    <section class="panel control"><div class="section-heading"><h2>Seyir kontrolü</h2><span id="mode" class="mode">ÇEVRİMDIŞI</span></div><p id="armed">Motor devre dışı</p>
+      <p class="hint">Haritaya dokunarak bir hedef seç.</p>
+      <form id="target-form"><div class="coordinate-fields"><label>Enlem<input id="lat" type="number" step="any" min="-90" max="90" placeholder="40.750000" required></label><label>Boylam<input id="lon" type="number" step="any" min="-180" max="180" placeholder="29.000000" required></label></div><button id="goto" class="primary" data-control type="submit">Hedefe git</button></form>
+      <div class="button-pair"><button data-command="hold" data-control>Motoru durdur</button><button data-command="rtl" data-control>Başlangıca dön</button></div>
+      <button class="danger" data-command="disarm" data-control>Motoru devre dışı bırak</button>
+      <output id="notice" role="status">PC bağlantısı kurulduğunda kontroller açılır.</output>
+    </section>
+    <section class="panel"><span class="eyebrow">BAĞLANTI KAYBI</span><h2>Kesintide ne olsun?</h2><label class="policy-label" for="policy">Araç üzerindeki davranış</label><select id="policy" data-control><option value="2">Motoru durdur · HOLD</option><option value="1">Başlangıca dön · RTL</option><option value="6">Konumu tutmayı dene · LOITER</option></select><button id="save-policy" data-control>Davranışı uygula</button><div class="test-row"><span id="link-state">Operatör bağlantısı bekleniyor</span><button id="cut" data-control>Kesintiyi dene</button></div><p class="hint">HOLD sürüklenmeyi engellemez. Yeniden bağlantı, hareketi kendiliğinden başlatmaz.</p></section>
+    <section class="panel camera"><div class="section-heading"><h2>Kamera</h2><span class="muted">Bağlı değil</span></div><div class="camera-empty"><span>⌑</span><p>Kamera akışı bekleniyor</p></div></section>
+  </aside>
+  <section class="event-panel"><div class="section-heading"><h2>Olay günlüğü</h2><span class="muted">ArduPilot mesajları</span></div><ol id="events"><li>Henüz mesaj yok.</li></ol></section>
+  <section class="system-panel"><details id="pairing"><summary>PC bağlantısı</summary><form id="connect-form"><label>HTTPS köprü adresi<input id="endpoint" type="url" placeholder="https://….trycloudflare.com" required autocomplete="off"></label><label>Oturum anahtarı<input id="key" type="password" required autocomplete="off"></label><div class="button-pair"><button class="primary" type="submit">Bağlan</button><button id="disconnect" type="button">Bağlantıyı kapat</button></div></form><p class="hint">PC’de Okyanus-Web.cmd çalıştırıldığında bağlantı otomatik hazırlanır.</p></details><p class="scope">Gerçek ArduPilot motorboat simülasyonu. 50 cm gövdeye kalibre edilmedi. Kamera, güneş paneli ve uyku döngüsü henüz modellenmedi.</p></section>
+</main>
+<footer><span>FATEDREEL / OKYANUS</span><span>50 cm oval tekne · geliştirme ortamı</span></footer>
+<script src="vendor/leaflet.js"></script><script src="app.js"></script>
+</body></html>

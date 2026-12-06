@@ -1,0 +1,61 @@
+/* All telemetry comes from the PC's authenticated ArduPilot bridge. */
+const $ = id => document.getElementById(id);
+const map = L.map('map').setView([40.86,29.06],13);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, Maxar, Earthstar Geographics'}).addTo(map);
+const track = L.polyline([],{color:'#b7ff3c',weight:3}).addTo(map);
+let marker, targetMarker, homeMarker, lastState, connected=false, busy=false, firstFix=true;
+let endpoint='',key='',lastSeen=0;
+const controls=()=>document.querySelectorAll('[data-control]');
+function notice(message,error=false){$('notice').textContent=message;$('notice').className=error?'error':'success';}
+function enable(value){controls().forEach(el=>el.disabled=!value||busy);}
+enable(false);
+function stale(message){connected=false;enable(false);$('connection').textContent=message;$('connection').className='';$('telemetry').textContent='Telemetri güncel değil';$('mode').textContent='ÇEVRİMDIŞI';['speed','throttle','satellites','heading'].forEach(id=>$(id).textContent='—');$('gps').textContent='—';$('armed').textContent='Motor durumu bilinmiyor';}
+async function api(path,data){
+  const response=await fetch(endpoint+path,{method:data?'POST':'GET',headers:{Authorization:'Bearer '+key,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(22000),cache:'no-store',referrerPolicy:'no-referrer'});
+  const json=await response.json();if(!response.ok)throw Error(json.error||'Bağlantı hatası');return json;
+}
+function render(s){
+  lastState=s;lastSeen=Date.now();
+  if(s.error){stale('SITL hatası');notice(s.error,true);return;}
+  if(!s.ready){stale('SITL hazırlanıyor');return;}
+  if(s.telemetry_age>3||s.position_age>3){stale('SITL verisi kesildi');return;}
+  connected=true;enable(true);$('connection').textContent='PC bağlı · canlı telemetri';$('connection').className='online';
+  $('mode').textContent=s.mode;$('armed').textContent=s.armed?'Motor etkin':'Motor devre dışı';
+  $('speed').textContent=s.speed==null?'—':s.speed.toFixed(2);$('throttle').textContent=s.throttle??'—';$('satellites').textContent=s.satellites??'—';$('heading').textContent=s.heading??'—';$('gps').textContent=s.gps_fix>=3?'3D FIX':'Konum aranıyor';
+  $('coordinates').textContent=s.lat.toFixed(6)+'° N / '+s.lon.toFixed(6)+'° E';$('telemetry').textContent='Güncellendi · '+new Date().toLocaleTimeString('tr-TR');
+  $('link-state').textContent=s.link_test?'Kesinti testi sürüyor':s.operator_link?'Operatör bağlantısı açık':'Operatör heartbeat bekleniyor';$('cut').textContent=s.link_test?'Yeniden bağlan':'Kesintiyi dene';
+  const point=[s.lat,s.lon];
+  if(!marker){marker=L.marker(point,{icon:L.divIcon({className:'',html:'<div class="boat-pin"></div>',iconSize:[26,38],iconAnchor:[13,19]})}).addTo(map);marker.bindTooltip('Tekne 001');}
+  marker.setLatLng(point);const pin=marker.getElement()?.querySelector('.boat-pin');if(pin)pin.style.transform=`rotate(${s.heading||0}deg)`;
+  track.setLatLngs(s.track.map(p=>[p.lat,p.lon]));
+  if(s.home&&!homeMarker)homeMarker=L.circleMarker(s.home,{radius:7,color:'#f4f6f5',weight:2,fillColor:'#55777b',fillOpacity:1}).addTo(map).bindTooltip('Başlangıç');
+  if(firstFix){map.setView(point,15);firstFix=false;}
+  const list=$('events');list.replaceChildren();for(const event of [...s.events].reverse()){const li=document.createElement('li');li.textContent=String(event.t.toFixed(1)).padStart(6)+' s  '+event.text;list.append(li);}
+}
+let polling=false;
+async function poll(){if(!endpoint||!key||polling)return;polling=true;try{await api('/heartbeat',{});render(await api('/state'));}catch(e){stale('PC bağlantısı kesildi');notice(e.message,true);}finally{polling=false;}}
+setInterval(poll,1000);
+setInterval(()=>{if(connected&&Date.now()-lastSeen>3500)stale('Telemetri bekleniyor');},500);
+async function command(name,values={}){
+  if(!connected||busy)return;busy=true;enable(false);notice('Komut gönderiliyor…');
+  try{const result=await api('/command',{command:name,...values});notice(result.message);await poll();}
+  catch(e){notice(e.message,true);}finally{busy=false;enable(connected);}
+}
+function choose(lat,lon){$('lat').value=lat.toFixed(6);$('lon').value=lon.toFixed(6);if(!targetMarker)targetMarker=L.marker([lat,lon]).addTo(map).bindTooltip('Seçilen hedef');else targetMarker.setLatLng([lat,lon]);}
+map.on('click',e=>choose(e.latlng.lat,e.latlng.lng));
+$('center').onclick=()=>{if(lastState?.lat)map.setView([lastState.lat,lastState.lon],17);};
+$('target-form').onsubmit=e=>{e.preventDefault();command('goto',{lat:Number($('lat').value),lon:Number($('lon').value)});};
+document.querySelectorAll('[data-command]').forEach(b=>b.onclick=()=>command(b.dataset.command));
+$('cut').onclick=()=>command(lastState?.link_test?'reconnect':'cut');
+$('save-policy').onclick=()=>command('policy',{action:Number($('policy').value)});
+function connect(url,token){
+  let parsed;try{parsed=new URL(url);}catch{notice('Geçerli bir HTTPS adresi gir.',true);return;}
+  if(parsed.protocol!=='https:'||parsed.username||parsed.password||parsed.pathname!=='/'||parsed.search||parsed.hash){notice('Köprü adresi yalnızca HTTPS sunucu adresi olmalı.',true);return;}
+  if(token.length<32){notice('Oturum anahtarı eksik.',true);return;}
+  endpoint=parsed.origin;key=token;sessionStorage.setItem('okyanus-session',JSON.stringify({endpoint,key}));$('endpoint').value=endpoint;$('key').value=key;$('pairing').open=false;firstFix=true;poll();
+}
+$('connect-form').onsubmit=e=>{e.preventDefault();connect($('endpoint').value,$('key').value);};
+$('disconnect').onclick=()=>{endpoint='';key='';sessionStorage.removeItem('okyanus-session');$('key').value='';stale('Bağlantı kapatıldı');notice('Operatör heartbeat durdu. Araç kesinti kuralını uygulayacak.');};
+const fragment=new URLSearchParams(location.hash.slice(1));
+if(fragment.has('bridge')){const url=fragment.get('bridge'),token=fragment.get('key')||'';history.replaceState(null,'',location.pathname+location.search);connect(url,token);}
+else{try{const saved=JSON.parse(sessionStorage.getItem('okyanus-session'));if(saved)connect(saved.endpoint,saved.key);else $('pairing').open=true;}catch{$('pairing').open=true;}}

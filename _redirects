@@ -32,3 +32,4 @@
 /drone /drone/ 301
 /drone/* /drone/index.html 200
 /video /video/ 301
+/okyanus /okyanus/ 301
