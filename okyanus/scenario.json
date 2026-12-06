@@ -1,0 +1,15 @@
+{
+  "name": "Marmaris Halk Plajı açığı",
+  "start": {
+    "latitude": 36.84934,
+    "longitude": 28.26510,
+    "altitude_m": 0,
+    "heading_deg": 150
+  },
+  "shore_reference": {
+    "latitude": 36.85010,
+    "longitude": 28.26450,
+    "offshore_distance_m": 100,
+    "note": "Esri uydu görüntüsündeki yaklaşık kıyı çizgisinden güneydoğuya 100 m. Seyir haritası ölçümü değildir."
+  }
+}

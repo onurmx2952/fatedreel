@@ -74,7 +74,8 @@ export class OceanCamera {
     this.waterMaterial.uniforms.uTime.value=this.time;
     this.waterMaterial.uniforms.uOffset.value.set(east,-north);
     this.waterMaterial.uniforms.uEye.value.copy(this.camera.position);
-    for(const buoy of this.buoys){buoy.object.position.y=.04*Math.sin(this.time*1.5+buoy.east);buoy.object.rotation.z=.025*Math.sin(this.time+buoy.north);}
+    const initialHeading=(s.home_heading||0)*Math.PI/180;
+    for(const buoy of this.buoys){buoy.object.position.set(buoy.east*Math.cos(initialHeading)+buoy.north*Math.sin(initialHeading),.04*Math.sin(this.time*1.5+buoy.east),-(buoy.north*Math.cos(initialHeading)-buoy.east*Math.sin(initialHeading)));buoy.object.rotation.z=.025*Math.sin(this.time+buoy.north);}
     if(s.target){this.targetBuoy.position.set((s.target[1]-home[1])*111320*Math.cos(home[0]*Math.PI/180),.55,-(s.target[0]-home[0])*111320);this.targetBuoy.visible=true;}
     this.status.textContent=`${this.view==='bow'?'Ön kamera':'Takip kamerası'} · en fazla ${fps} kare/sn · ${Math.round(s.heading||0)}°`;
     this.renderer.render(this.scene,this.camera);

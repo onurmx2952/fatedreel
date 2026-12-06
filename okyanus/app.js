@@ -1,7 +1,8 @@
 /* All telemetry comes from the PC's authenticated ArduPilot bridge. */
 import { OceanCamera } from './camera.js';
 const $ = id => document.getElementById(id);
-const map = L.map('map').setView([40.86,29.06],13);
+const scenario=await fetch(new URL('./scenario.json',import.meta.url),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('scenario');return r.json();}).catch(()=>({start:{latitude:36.84934,longitude:28.26510}}));
+const map = L.map('map').setView([scenario.start.latitude,scenario.start.longitude],16);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, Maxar, Earthstar Geographics'}).addTo(map);
 const track = L.polyline([],{color:'#b7ff3c',weight:3}).addTo(map);
 let marker, targetMarker, homeMarker, lastState, connected=false, busy=false, firstFix=true,lastPolicy;
@@ -45,7 +46,7 @@ function render(s){
   if(!marker){marker=L.marker(point,{icon:L.divIcon({className:'',html:'<div class="boat-pin"></div>',iconSize:[26,38],iconAnchor:[13,19]})}).addTo(map);marker.bindTooltip('Tekne 001');}
   marker.setLatLng(point);const pin=marker.getElement()?.querySelector('.boat-pin');if(pin)pin.style.transform=`rotate(${s.heading||0}deg)`;
   track.setLatLngs(s.track.map(p=>[p.lat,p.lon]));
-  if(s.home&&!homeMarker)homeMarker=L.circleMarker(s.home,{radius:7,color:'#f4f6f5',weight:2,fillColor:'#55777b',fillOpacity:1}).addTo(map).bindTooltip('Başlangıç');
+  if(s.home){if(!homeMarker)homeMarker=L.circleMarker(s.home,{radius:7,color:'#f4f6f5',weight:2,fillColor:'#55777b',fillOpacity:1}).addTo(map).bindTooltip('Başlangıç');else homeMarker.setLatLng(s.home);}
   if(firstFix){map.setView(point,15);firstFix=false;}
   const list=$('events');list.replaceChildren();for(const event of [...s.events].reverse()){const li=document.createElement('li');li.textContent=String(event.t.toFixed(1)).padStart(6)+' s  '+event.text;list.append(li);}
 }
