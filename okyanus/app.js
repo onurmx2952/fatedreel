@@ -20,6 +20,7 @@ function render(s){
   if(!s.ready){stale('SITL hazırlanıyor');return;}
   if(s.telemetry_age>3||s.position_age>3){stale('SITL verisi kesildi');return;}
   connected=true;enable(true);$('connection').textContent='PC bağlı · canlı telemetri';$('connection').className='online';
+  if($('notice').textContent==='PC bağlantısı kurulduğunda kontroller açılır.')notice('Bağlantı hazır. Haritadan bir hedef seç.');
   if(lastPolicy!==s.failsafe_action){$('policy').value=String(s.failsafe_action);lastPolicy=s.failsafe_action;}
   $('mode').textContent=s.mode;$('armed').textContent=s.armed?'Motor etkin':'Motor devre dışı';
   $('speed').textContent=s.speed==null?'—':s.speed.toFixed(2);$('throttle').textContent=s.throttle??'—';$('satellites').textContent=s.satellites??'—';$('heading').textContent=s.heading??'—';$('gps').textContent=s.gps_fix>=3?'3D FIX':'Konum aranıyor';
