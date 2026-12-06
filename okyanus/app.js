@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const map = L.map('map').setView([40.86,29.06],13);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, Maxar, Earthstar Geographics'}).addTo(map);
 const track = L.polyline([],{color:'#b7ff3c',weight:3}).addTo(map);
-let marker, targetMarker, homeMarker, lastState, connected=false, busy=false, firstFix=true;
+let marker, targetMarker, homeMarker, lastState, connected=false, busy=false, firstFix=true,lastPolicy;
 let endpoint='',key='',lastSeen=0;
 const controls=()=>document.querySelectorAll('[data-control]');
 function notice(message,error=false){$('notice').textContent=message;$('notice').className=error?'error':'success';}
@@ -20,6 +20,7 @@ function render(s){
   if(!s.ready){stale('SITL hazırlanıyor');return;}
   if(s.telemetry_age>3||s.position_age>3){stale('SITL verisi kesildi');return;}
   connected=true;enable(true);$('connection').textContent='PC bağlı · canlı telemetri';$('connection').className='online';
+  if(lastPolicy!==s.failsafe_action){$('policy').value=String(s.failsafe_action);lastPolicy=s.failsafe_action;}
   $('mode').textContent=s.mode;$('armed').textContent=s.armed?'Motor etkin':'Motor devre dışı';
   $('speed').textContent=s.speed==null?'—':s.speed.toFixed(2);$('throttle').textContent=s.throttle??'—';$('satellites').textContent=s.satellites??'—';$('heading').textContent=s.heading??'—';$('gps').textContent=s.gps_fix>=3?'3D FIX':'Konum aranıyor';
   $('coordinates').textContent=s.lat.toFixed(6)+'° N / '+s.lon.toFixed(6)+'° E';$('telemetry').textContent='Güncellendi · '+new Date().toLocaleTimeString('tr-TR');
