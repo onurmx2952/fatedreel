@@ -1,15 +1,18 @@
 /* All telemetry comes from the PC's authenticated ArduPilot bridge. */
+import { OceanCamera } from './camera.js';
 const $ = id => document.getElementById(id);
 const map = L.map('map').setView([40.86,29.06],13);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, Maxar, Earthstar Geographics'}).addTo(map);
 const track = L.polyline([],{color:'#b7ff3c',weight:3}).addTo(map);
 let marker, targetMarker, homeMarker, lastState, connected=false, busy=false, firstFix=true,lastPolicy;
 let endpoint='',key='',lastSeen=0;
+let oceanCamera,lastNetwork;
+try{oceanCamera=new OceanCamera($('camera-stage'),$('camera-status'));}catch(e){$('camera-status').textContent='Bu tarayıcıda 3B kamera açılamadı. Harita görünümünü kullan.';}
 const controls=()=>document.querySelectorAll('[data-control]');
 function notice(message,error=false){$('notice').textContent=message;$('notice').className=error?'error':'success';}
-function enable(value){controls().forEach(el=>el.disabled=!value||busy);}
+function enable(value){controls().forEach(el=>el.disabled=!value||busy);if(value&&(lastState?.network?.available===false||lastState?.link_test))document.querySelectorAll('#goto,[data-command],#save-policy,#policy').forEach(el=>el.disabled=true);}
 enable(false);
-function stale(message){connected=false;enable(false);$('connection').textContent=message;$('connection').className='';$('telemetry').textContent='Telemetri güncel değil';$('mode').textContent='ÇEVRİMDIŞI';['speed','throttle','satellites','heading'].forEach(id=>$(id).textContent='—');$('gps').textContent='—';$('armed').textContent='Motor durumu bilinmiyor';}
+function stale(message){connected=false;enable(false);oceanCamera?.disconnect();$('radio-status').textContent='Şebeke bilgisi güncel değil';$('connection').textContent=message;$('connection').className='';$('telemetry').textContent='Telemetri güncel değil';$('mode').textContent='ÇEVRİMDIŞI';['speed','throttle','satellites','heading'].forEach(id=>$(id).textContent='—');$('gps').textContent='—';$('armed').textContent='Motor durumu bilinmiyor';}
 async function api(path,data){
   const response=await fetch(endpoint+path,{method:data?'POST':'GET',headers:{Authorization:'Bearer '+key,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(22000),cache:'no-store',referrerPolicy:'no-referrer'});
   const json=await response.json();if(!response.ok)throw Error(json.error||'Bağlantı hatası');return json;
@@ -22,6 +25,17 @@ function render(s){
   connected=true;enable(true);$('connection').textContent='PC bağlı · canlı telemetri';$('connection').className='online';
   if($('notice').textContent==='PC bağlantısı kurulduğunda kontroller açılır.')notice('Bağlantı hazır. Haritadan bir hedef seç.');
   if(lastPolicy!==s.failsafe_action){$('policy').value=String(s.failsafe_action);lastPolicy=s.failsafe_action;}
+  oceanCamera?.update(s);
+  const radio=s.network;
+  if(radio){
+    const config=radio.profile+':'+radio.esim.enabled;
+    if(lastNetwork!==config){$('network-profile').value=radio.profile;$('esim-enabled').checked=radio.esim.enabled;lastNetwork=config;}
+    $('radio-signal').textContent=radio.rssi_dbm==null?'Yok':radio.rssi_dbm+' dBm';
+    $('radio-latency').textContent=radio.available?radio.latency_ms+' ms':'—';
+    $('radio-loss').textContent=radio.heartbeat_dropped+' / '+radio.heartbeat_received;
+    $('radio-status').textContent=!radio.esim.enabled?'eSIM test profili kapalı':!radio.available?'Kapsama dışı · kesinti kuralı devrede':radio.profile==='weak'?'Zayıf 4G · 800 ms ek gecikme, yaklaşık %33 heartbeat kaybı':'4G test bağlantısı açık';
+    if(!radio.available||s.link_test){$('connection').textContent='PC bağlı · test gözlemi';$('connection').className='';document.querySelectorAll('#goto,[data-command],#save-policy,#policy').forEach(el=>el.disabled=true);}
+  }
   $('mode').textContent=s.mode;$('armed').textContent=s.armed?'Motor etkin':'Motor devre dışı';
   $('speed').textContent=s.speed==null?'—':s.speed.toFixed(2);$('throttle').textContent=s.throttle??'—';$('satellites').textContent=s.satellites??'—';$('heading').textContent=s.heading??'—';$('gps').textContent=s.gps_fix>=3?'3D FIX':'Konum aranıyor';
   $('coordinates').textContent=s.lat.toFixed(6)+'° N / '+s.lon.toFixed(6)+'° E';$('telemetry').textContent='Güncellendi · '+new Date().toLocaleTimeString('tr-TR');
@@ -50,11 +64,15 @@ $('target-form').onsubmit=e=>{e.preventDefault();command('goto',{lat:Number($('l
 document.querySelectorAll('[data-command]').forEach(b=>b.onclick=()=>command(b.dataset.command));
 $('cut').onclick=()=>command(lastState?.link_test?'reconnect':'cut');
 $('save-policy').onclick=()=>command('policy',{action:Number($('policy').value)});
+$('apply-network').onclick=()=>command('network',{profile:$('network-profile').value,esim_enabled:$('esim-enabled').checked});
+function setView(view){const camera=view==='camera';$('camera-stage').hidden=!camera;$('map').hidden=camera;$('view-camera').setAttribute('aria-selected',String(camera));$('view-map').setAttribute('aria-selected',String(!camera));if(camera)oceanCamera?.resize();else map.invalidateSize();}
+$('view-camera').onclick=()=>setView('camera');$('view-map').onclick=()=>setView('map');
+for(const view of ['bow','chase'])$('camera-'+view).onclick=()=>{oceanCamera?.setView(view);$('camera-bow').setAttribute('aria-pressed',String(view==='bow'));$('camera-chase').setAttribute('aria-pressed',String(view==='chase'));};
 function connect(url,token){
   let parsed;try{parsed=new URL(url);}catch{notice('Geçerli bir HTTPS adresi gir.',true);return;}
   if(parsed.protocol!=='https:'||parsed.username||parsed.password||parsed.pathname!=='/'||parsed.search||parsed.hash){notice('Köprü adresi yalnızca HTTPS sunucu adresi olmalı.',true);return;}
   if(token.length<32){notice('Oturum anahtarı eksik.',true);return;}
-  endpoint=parsed.origin;key=token;sessionStorage.setItem('okyanus-session',JSON.stringify({endpoint,key}));$('endpoint').value=endpoint;$('key').value=key;$('pairing').open=false;firstFix=true;poll();
+  endpoint=parsed.origin;key=token;sessionStorage.setItem('okyanus-session',JSON.stringify({endpoint,key}));$('endpoint').value=endpoint;$('key').value=key;$('pairing').open=false;firstFix=true;lastNetwork=undefined;poll();
 }
 $('connect-form').onsubmit=e=>{e.preventDefault();connect($('endpoint').value,$('key').value);};
 $('disconnect').onclick=()=>{endpoint='';key='';sessionStorage.removeItem('okyanus-session');$('key').value='';stale('Bağlantı kapatıldı');notice('Operatör heartbeat durdu. Araç kesinti kuralını uygulayacak.');};
