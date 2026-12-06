@@ -12,10 +12,10 @@ const controls=()=>document.querySelectorAll('[data-control]');
 function notice(message,error=false){$('notice').textContent=message;$('notice').className=error?'error':'success';}
 function enable(value){controls().forEach(el=>el.disabled=!value||busy);if(value&&(lastState?.network?.available===false||lastState?.link_test))document.querySelectorAll('#goto,[data-command],#save-policy,#policy').forEach(el=>el.disabled=true);}
 enable(false);
-function stale(message){connected=false;enable(false);oceanCamera?.disconnect();$('radio-status').textContent='Şebeke bilgisi güncel değil';$('connection').textContent=message;$('connection').className='';$('telemetry').textContent='Telemetri güncel değil';$('mode').textContent='ÇEVRİMDIŞI';['speed','throttle','satellites','heading'].forEach(id=>$(id).textContent='—');$('gps').textContent='—';$('armed').textContent='Motor durumu bilinmiyor';}
+function stale(message){connected=false;enable(false);oceanCamera?.disconnect();$('connection-guide').hidden=false;$('connection-guide-title').textContent=message;$('radio-status').textContent='Şebeke bilgisi güncel değil';$('connection').textContent=message;$('connection').className='';$('telemetry').textContent='Telemetri güncel değil';$('mode').textContent='ÇEVRİMDIŞI';['speed','throttle','satellites','heading'].forEach(id=>$(id).textContent='—');$('gps').textContent='—';$('armed').textContent='Motor durumu bilinmiyor';}
 async function api(path,data){
   const response=await fetch(endpoint+path,{method:data?'POST':'GET',headers:{Authorization:'Bearer '+key,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(22000),cache:'no-store',referrerPolicy:'no-referrer'});
-  const json=await response.json();if(!response.ok)throw Error(json.error||'Bağlantı hatası');return json;
+  const json=await response.json();if(!response.ok){const error=Error(response.status===401?'Oturum anahtarı geçersiz veya yenilenmiş. PC’deki güncel özel bağlantıyı kullan.':json.error||'Bağlantı hatası');error.status=response.status;throw error;}return json;
 }
 function render(s){
   lastState=s;lastSeen=Date.now();
@@ -23,6 +23,7 @@ function render(s){
   if(!s.ready){stale('SITL hazırlanıyor');return;}
   if(s.telemetry_age>3||s.position_age>3){stale('SITL verisi kesildi');return;}
   connected=true;enable(true);$('connection').textContent='PC bağlı · canlı telemetri';$('connection').className='online';
+  $('connection-guide').hidden=true;
   if($('notice').textContent==='PC bağlantısı kurulduğunda kontroller açılır.')notice('Bağlantı hazır. Haritadan bir hedef seç.');
   if(lastPolicy!==s.failsafe_action){$('policy').value=String(s.failsafe_action);lastPolicy=s.failsafe_action;}
   oceanCamera?.update(s);
@@ -49,7 +50,7 @@ function render(s){
   const list=$('events');list.replaceChildren();for(const event of [...s.events].reverse()){const li=document.createElement('li');li.textContent=String(event.t.toFixed(1)).padStart(6)+' s  '+event.text;list.append(li);}
 }
 let polling=false;
-async function poll(){if(!endpoint||!key||polling)return;polling=true;try{await api('/heartbeat',{});render(await api('/state'));}catch(e){stale('PC bağlantısı kesildi');notice(e.message,true);}finally{polling=false;}}
+async function poll(){if(!endpoint||!key||polling)return;polling=true;try{await api('/heartbeat',{});render(await api('/state'));}catch(e){stale(e.status===401?'Güncel oturum bağlantısı gerekli':'PC bağlantısı kurulamadı');$('connection-guide-message').textContent=e.status===401?e.message:'PC’nin ve Okyanus köprüsünün açık olduğunu kontrol et. Eski bağlantı yerine PC’deki güncel özel oturum bağlantısını kullan.';notice(e.message,true);}finally{polling=false;}}
 setInterval(poll,1000);
 setInterval(()=>{if(connected&&Date.now()-lastSeen>3500)stale('Telemetri bekleniyor');},500);
 async function command(name,values={}){
@@ -65,6 +66,7 @@ document.querySelectorAll('[data-command]').forEach(b=>b.onclick=()=>command(b.d
 $('cut').onclick=()=>command(lastState?.link_test?'reconnect':'cut');
 $('save-policy').onclick=()=>command('policy',{action:Number($('policy').value)});
 $('apply-network').onclick=()=>command('network',{profile:$('network-profile').value,esim_enabled:$('esim-enabled').checked});
+$('show-pairing').onclick=()=>{$('pairing').open=true;$('pairing').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});$('endpoint').focus({preventScroll:true});};
 function setView(view){const camera=view==='camera';$('camera-stage').hidden=!camera;$('map').hidden=camera;$('view-camera').setAttribute('aria-selected',String(camera));$('view-map').setAttribute('aria-selected',String(!camera));if(camera)oceanCamera?.resize();else map.invalidateSize();}
 $('view-camera').onclick=()=>setView('camera');$('view-map').onclick=()=>setView('map');
 for(const view of ['bow','chase'])$('camera-'+view).onclick=()=>{oceanCamera?.setView(view);$('camera-bow').setAttribute('aria-pressed',String(view==='bow'));$('camera-chase').setAttribute('aria-pressed',String(view==='chase'));};
