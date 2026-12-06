@@ -7,11 +7,12 @@ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/
 const track = L.polyline([],{color:'#b7ff3c',weight:3}).addTo(map);
 let marker, targetMarker, homeMarker, lastState, connected=false, busy=false, firstFix=true,lastPolicy;
 let endpoint='',key='',lastSeen=0;
+let manualPacket=false,wasManual=false;
 let oceanCamera,lastNetwork;
 try{oceanCamera=new OceanCamera($('camera-stage'),$('camera-status'));}catch(e){$('camera-status').textContent='Bu tarayıcıda 3B kamera açılamadı. Harita görünümünü kullan.';}
 const controls=()=>document.querySelectorAll('[data-control]');
 function notice(message,error=false){$('notice').textContent=message;$('notice').className=error?'error':'success';}
-function enable(value){controls().forEach(el=>el.disabled=!value||busy);if(value&&(lastState?.network?.available===false||lastState?.link_test))document.querySelectorAll('#goto,[data-command],#save-policy,#policy').forEach(el=>el.disabled=true);}
+function enable(value){controls().forEach(el=>el.disabled=!value||busy);const radioOK=lastState?.network?.available!==false&&!lastState?.link_test;const active=!!lastState?.manual?.active;document.querySelectorAll('#rudder,#manual-throttle,#rudder-left,#rudder-center,#rudder-right,#manual-stop').forEach(el=>el.disabled=!value||busy||!radioOK||!active);$('manual-start').disabled=!value||busy||!radioOK||active;if(value&&!radioOK)document.querySelectorAll('#goto,[data-command],#save-policy,#policy').forEach(el=>el.disabled=true);}
 enable(false);
 function stale(message){connected=false;enable(false);oceanCamera?.disconnect();$('connection-guide').hidden=false;$('connection-guide-title').textContent=message;$('radio-status').textContent='Şebeke bilgisi güncel değil';$('connection').textContent=message;$('connection').className='';$('telemetry').textContent='Telemetri güncel değil';$('mode').textContent='ÇEVRİMDIŞI';['speed','throttle','satellites','heading'].forEach(id=>$(id).textContent='—');$('gps').textContent='—';$('armed').textContent='Motor durumu bilinmiyor';}
 async function api(path,data){
@@ -39,6 +40,10 @@ function render(s){
     if(!radio.available||s.link_test){$('connection').textContent='PC bağlı · test gözlemi';$('connection').className='';document.querySelectorAll('#goto,[data-command],#save-policy,#policy').forEach(el=>el.disabled=true);}
   }
   $('mode').textContent=s.mode;$('armed').textContent=s.armed?'Motor etkin':'Motor devre dışı';
+  const manual=s.manual;
+  $('manual-state').textContent=manual?.active?'Etkin · MANUAL':'Kapalı';
+  if(!!manual?.active!==wasManual){manualValues(0,0);wasManual=!!manual?.active;}
+  $('rudder-feedback').textContent=manual?.rudder_pwm!=null?`Dümen çıkışı ${manual.rudder_pwm} µs · motor ${manual.motor_pwm} µs`:'Dümen geri bildirimi bekleniyor.';
   $('speed').textContent=s.speed==null?'—':s.speed.toFixed(2);$('throttle').textContent=s.throttle??'—';$('satellites').textContent=s.satellites??'—';$('heading').textContent=s.heading??'—';$('gps').textContent=s.gps_fix>=3?'3D FIX':'Konum aranıyor';
   $('coordinates').textContent=s.lat.toFixed(6)+'° N / '+s.lon.toFixed(6)+'° E';$('telemetry').textContent='Güncellendi · '+new Date().toLocaleTimeString('tr-TR');
   $('link-state').textContent=s.link_test?'Kesinti testi sürüyor':s.operator_link?'Operatör bağlantısı açık':'Operatör heartbeat bekleniyor';$('cut').textContent=s.link_test?'Yeniden bağlan':'Kesintiyi dene';
@@ -67,6 +72,16 @@ document.querySelectorAll('[data-command]').forEach(b=>b.onclick=()=>command(b.d
 $('cut').onclick=()=>command(lastState?.link_test?'reconnect':'cut');
 $('save-policy').onclick=()=>command('policy',{action:Number($('policy').value)});
 $('apply-network').onclick=()=>command('network',{profile:$('network-profile').value,esim_enabled:$('esim-enabled').checked});
+function manualValues(steering,throttle){$('rudder').value=steering;$('manual-throttle').value=throttle;$('rudder-value').textContent=steering===0?'Orta · %0':`${steering<0?'Sol':'Sağ'} · %${Math.abs(steering)}`;$('manual-throttle-value').textContent='%'+throttle;$('rudder-needle').style.transform=`rotate(${steering*.45}deg)`;}
+function updateManualLabels(){manualValues(Number($('rudder').value),Number($('manual-throttle').value));}
+$('rudder').oninput=updateManualLabels;$('manual-throttle').oninput=updateManualLabels;
+$('rudder-left').onclick=()=>manualValues(Math.max(-100,Number($('rudder').value)-25),Number($('manual-throttle').value));
+$('rudder-right').onclick=()=>manualValues(Math.min(100,Number($('rudder').value)+25),Number($('manual-throttle').value));
+$('rudder-center').onclick=()=>manualValues(0,Number($('manual-throttle').value));
+$('manual-start').onclick=()=>{manualValues(0,0);command('manual_start');};
+$('manual-stop').onclick=()=>{manualValues(0,0);command('hold');};
+setInterval(async()=>{if(!connected||busy||manualPacket||!lastState?.manual?.active)return;manualPacket=true;try{await api('/command',{command:'manual',steering:Number($('rudder').value),throttle:Number($('manual-throttle').value)});}catch(e){manualValues(0,0);notice(e.message,true);}finally{manualPacket=false;}},500);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){manualValues(0,0);if(lastState?.manual?.active)command('hold');}});
 $('show-pairing').onclick=()=>{$('pairing').open=true;$('pairing').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});$('endpoint').focus({preventScroll:true});};
 function setView(view){const camera=view==='camera';$('camera-stage').hidden=!camera;$('map').hidden=camera;$('view-camera').setAttribute('aria-selected',String(camera));$('view-map').setAttribute('aria-selected',String(!camera));if(camera)oceanCamera?.resize();else map.invalidateSize();}
 $('view-camera').onclick=()=>setView('camera');$('view-map').onclick=()=>setView('map');
