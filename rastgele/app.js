@@ -1,4 +1,4 @@
-import publishedClasses from './classes.js?v=2';
+import publishedClasses from './classes.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const storageKey = 'rastgele-classes-v1';
@@ -7,6 +7,16 @@ try {
   const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
   if (Array.isArray(saved)) localClasses = saved.filter(c => c && typeof c.id === 'string' && typeof c.name === 'string' && c.name.trim() && Array.isArray(c.students) && c.students.length > 0 && c.students.every(n => typeof n === 'string' && n.trim()));
 } catch { /* Tarayıcı depolaması kapalıysa yayınlanan listelerle devam et. */ }
+// Önceki sürümdeki şube yazımını, yerel listeleri silmeden düzelt.
+const previousNames = { '5aa': '5/AA', '5ab': '5/AB', '6aa': '6/AA', '6ae': '6/AE', '7ad': '7/AD', '8ad': '8/AD', '8ae': '8/AE' };
+localClasses = localClasses.map(c => {
+  const published = publishedClasses.find(p => p.id === c.id);
+  if (!published) return c;
+  const updated = { ...c, name: c.name === previousNames[c.id] ? published.name : c.name };
+  // Eski 34 isimlik listenin değiştirilmemiş kopyalarına kalan dört ismi ekle.
+  if (c.id === '7ad' && c.students.length === 34 && c.students.every((n, i) => n === published.students[i])) updated.students = [...published.students];
+  return updated;
+});
 const classes = publishedClasses.map(c => localClasses.find(l => l.id === c.id) || c);
 classes.push(...localClasses.filter(c => !publishedClasses.some(p => p.id === c.id)));
 let current = classes[0];

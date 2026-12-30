@@ -1,4 +1,5 @@
 // Yeni sınıflar, { id, name, students: [...] } biçiminde bu listeye eklenir.
+// Eski kimlikler tarayıcıdaki kayıtları korumak için sabittir; şube adı name alanıdır.
 export default [{
   id: '5d',
   name: '5/D',
@@ -35,7 +36,7 @@ export default [{
   ]
 }, {
   id: '5aa',
-  name: '5/AA',
+  name: '5/A',
   students: [
     'Meriç Köprücü',
     'Ali Tuna Avaroğlu',
@@ -67,7 +68,7 @@ export default [{
   ]
 }, {
   id: '5ab',
-  name: '5/AB',
+  name: '5/B',
   students: [
     'Eylül Ecrin Koç',
     'Hira Çetin',
@@ -102,7 +103,7 @@ export default [{
   ]
 }, {
   id: '6aa',
-  name: '6/AA',
+  name: '6/A',
   students: [
     'Ediz Kaan Kuzucanlı',
     'Defne Genç',
@@ -139,7 +140,7 @@ export default [{
   ]
 }, {
   id: '6ae',
-  name: '6/AE',
+  name: '6/E',
   students: [
     'Ayşe Hira Çankal',
     'Aras Berat Gürcü',
@@ -177,8 +178,7 @@ export default [{
   ]
 }, {
   id: '7ad',
-  name: '7/AD',
-  // Fotoğrafta 38 kayıt belirtiliyor; alt kısımda kalan 4 isim görünmüyor.
+  name: '7/D',
   expectedCount: 38,
   students: [
     'Mustafa Kaan Köktürk',
@@ -214,11 +214,15 @@ export default [{
     'Ahmet Mete Şabanoğlu',
     'Ecrin Durdi',
     'Kerem Dalgar',
-    'Aslı Melek Karataş'
+    'Aslı Melek Karataş',
+    'Furkan Akkaya',
+    'Yiğit Ali Kır',
+    'Santiago Emir Topçuoğlu',
+    'Siraç Demir Özdemir'
   ]
 }, {
   id: '8ad',
-  name: '8/AD',
+  name: '8/D',
   students: [
     'Kaan Kadir Taşdemir',
     'Ömer Yağız Ünsal',
@@ -256,7 +260,7 @@ export default [{
   ]
 }, {
   id: '8ae',
-  name: '8/AE',
+  name: '8/E',
   students: [
     'Selin Kara',
     'Eylül Kaya',
