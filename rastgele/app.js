@@ -151,6 +151,7 @@ async function draw() {
   $('draw-stage').classList.add('has-result', 'reveal');
   busy = false;
   render();
+  $('history').scrollTop = 0;
 }
 $('draw-button').addEventListener('click', draw);
 $('reset').addEventListener('click', resetRound);
