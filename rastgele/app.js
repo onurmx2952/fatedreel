@@ -202,14 +202,5 @@ $('class-form').addEventListener('submit', event => {
   render();
   $('class-dialog').close();
 });
-if (!document.documentElement.requestFullscreen) $('fullscreen').hidden = true;
-$('fullscreen').addEventListener('click', async () => {
-  try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch { /* Tam ekran tarayıcı tarafından engellenirse sayfa kullanılabilir kalır. */ }
-});
-document.addEventListener('fullscreenchange', () => {
-  const active = !!document.fullscreenElement;
-  $('fullscreen').setAttribute('aria-label', active ? 'Tam ekrandan çık' : 'Tam ekranı aç');
-  document.querySelector('.fullscreen-label').textContent = active ? 'Tam ekrandan çık' : 'Tam ekran';
-});
 renderClasses();
 render();
