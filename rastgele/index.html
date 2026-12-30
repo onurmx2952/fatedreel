@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f5ed">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Sınıfını seç, bir tuşa bas. Sınıfta rastgele öğrenci seçmenin kolay yolu.">
+  <title>Rastgele · Sınıfta sıra kimde?</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='22' fill='%2323322c'/%3E%3Cpath d='M40 12 46 32 67 29 52 43 64 61 43 54 30 71 30 49 9 43 30 35Z' fill='%23d9f57a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css?v=1">
+  <script type="module" src="./app.js?v=1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Rastgele ana sayfa"><span class="brand-icon" aria-hidden="true">✳</span>rastgele<span class="brand-dot">.</span></a>
+    <span class="header-note">Küçük bir tuş, eşit bir şans.</span>
+    <button class="text-button" id="fullscreen" aria-label="Tam ekranı aç"><span aria-hidden="true">⛶</span> <span class="fullscreen-label">Tam ekran</span></button>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow"><span class="status-dot"></span> SINIFIN KÜÇÜK HEYECANI</p><h1>Bakalım, <span>sıra kimde?</span></h1><p class="subtitle">Bir tıkla seç, sözü ona bırak.</p></div>
+      <div class="class-picker"><label for="class-select">BUGÜN HANGİ SINIFTAYIZ?</label><div class="class-controls"><div class="select-wrap"><span aria-hidden="true">▦</span><select id="class-select" aria-label="Sınıf seç"></select></div><button id="add-class" class="icon-button" aria-label="Yeni sınıf ekle" title="Yeni sınıf ekle">+</button></div></div>
+    </section>
+
+    <div class="workspace">
+      <section class="draw-panel" aria-label="Rastgele öğrenci seçimi">
+        <div class="panel-top"><span class="pill"><span class="status-dot"></span><span id="class-badge">5/D sınıfı</span></span><span class="tiny-label" id="pool-label">29 İSİM · EŞİT ŞANS</span></div>
+        <div class="draw-stage" id="draw-stage">
+          <div class="orbit orbit-one" aria-hidden="true"></div><div class="orbit orbit-two" aria-hidden="true"></div>
+          <span class="spark spark-one" aria-hidden="true">✳</span><span class="spark spark-two" aria-hidden="true">✧</span><span class="spark spark-three" aria-hidden="true">+</span>
+          <div class="stage-content">
+            <div class="ticket" id="ticket" aria-hidden="true"><span>?</span><i></i></div>
+            <p class="result-kicker" id="result-kicker">HERKESİN BİR ŞANSI VAR</p>
+            <h2 id="result-name">Söz kimin olacak?</h2>
+            <p id="result-caption">Sınıf hazırsa, başlayalım.</p>
+          </div>
+        </div>
+        <div class="draw-actions"><button id="draw-button" class="primary-button"><span aria-hidden="true">⤨</span><span id="draw-label">Rastgele bir isim seç</span><span aria-hidden="true">↗</span></button><span class="keyboard-hint">veya klavyeden <kbd>Boşluk</kbd></span></div>
+        <div class="panel-bottom"><label class="switch-label"><input id="no-repeat" type="checkbox" checked role="switch"><span class="switch" aria-hidden="true"></span><span>Aynı isim tekrar gelmesin</span></label><button class="text-button reset-button" id="reset"><span aria-hidden="true">↺</span> Turu sıfırla</button></div>
+        <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" id="announcement"></div>
+      </section>
+
+      <aside class="roster-panel">
+        <div class="roster-heading"><div><p class="eyebrow">YOKLAMA DEFTERİ</p><h2>Sınıf listesi <span id="roster-count">29</span></h2></div><span class="roster-icon" aria-hidden="true">☷</span></div>
+        <div class="roster-summary"><span><i class="status-dot"></i><span id="remaining-count">29 kişi sırada</span></span><span id="selected-count">0 seçildi</span></div>
+        <div class="progress-track"><div id="progress-fill"></div></div>
+        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" id="search" placeholder="Listede bir isim ara…" aria-label="Öğrenci ara"></label>
+        <ol id="roster" class="roster"></ol><p class="empty-search" id="empty-search" hidden>Bu isimde bir öğrenci bulunamadı.</p>
+        <div class="roster-footer"><span>Listeden seçim dışı bırakabilirsin.</span><button class="text-button" id="edit-class" aria-label="Sınıf listesini düzenle">Düzenle ↗</button></div>
+      </aside>
+    </div>
+
+    <section class="history-section"><div class="history-title"><span aria-hidden="true">↶</span><h2>Az önce seçilenler</h2><span class="history-note">SON SEÇİM EN BAŞTA</span></div><div id="history" class="history"><p class="history-empty">İlk isim burada yerini bekliyor.</p></div></section>
+    <footer><span class="footer-brand">rastgele.</span><span>Herkese söz, herkese şans.</span><span class="footer-count" id="footer-count">5/D · 29 öğrenci</span></footer>
+  </main>
+
+  <dialog id="class-dialog"><form id="class-form"><div class="dialog-header"><div><p class="eyebrow">SINIF DEFTERİ</p><h2 id="dialog-title">Yeni sınıf ekle</h2></div><button type="button" class="icon-button" id="close-dialog" aria-label="Pencereyi kapat">×</button></div><label class="field-label" for="class-name">Sınıf adı</label><input id="class-name" class="form-input" maxlength="30" required placeholder="Örneğin 5/A"><label class="field-label" for="student-names">Öğrenciler <span>Her satıra bir isim</span></label><textarea id="student-names" rows="9" required maxlength="30000" placeholder="Ad Soyad&#10;Ad Soyad"></textarea><p class="local-note">Buradan eklenen ve düzenlenen listeler yalnızca bu tarayıcıda saklanır. Diğer sınıflar siteye eklendiğinde herkes görebilir.</p><p id="form-error" role="alert"></p><button type="submit" class="primary-button">Listeyi kaydet <span aria-hidden="true">↗</span></button></form></dialog>
+  <noscript>Rastgele isim seçmek için tarayıcınızda JavaScript'i etkinleştirin.</noscript>
+</body>
+</html>

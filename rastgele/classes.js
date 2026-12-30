@@ -1,0 +1,36 @@
+// Yeni sınıflar, { id, name, students: [...] } biçiminde bu listeye eklenir.
+export default [{
+  id: '5d',
+  name: '5/D',
+  students: [
+    'Ali İbrahim Sülün',
+    'Berk Özkut',
+    'Ela Mina Keyvanoğlu',
+    'Elif Ergene',
+    'Azra Şengül',
+    'Eslem Ada Yanık',
+    'Barış Dumanlı',
+    'Zeynep Yalçın',
+    'Cengiz Hamza Zeytin',
+    'Mehmet Aras Özkan',
+    'Aras Şahin',
+    'Batın Giray Kutdemirel',
+    'Emir Seymen',
+    'Mehmet Efe Akman',
+    'Ahmet Enes Aygar',
+    'Deniz Çağlar',
+    'Doğa Kocamaz',
+    'Duru Mursaloğlu',
+    'Naz Akdemir',
+    'Türkay Ekrem Yavuz',
+    'Ravza Deniz Şenel',
+    'Poyraz Ege Köksal',
+    'Mira Yurdakul',
+    'Gökçe Kaplan',
+    'Hümeyra Bedir',
+    'Giray Tatlısu',
+    'Zeynep Derin Hatır',
+    'Amine Asya Aslan',
+    'Merve Reyyan Ak'
+  ]
+}];
