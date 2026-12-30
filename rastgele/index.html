@@ -8,8 +8,8 @@
   <meta name="description" content="Sınıfını seç, bir tuşa bas. Sınıfta rastgele öğrenci seçmenin kolay yolu.">
   <title>Rastgele · Sınıfta sıra kimde?</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='22' fill='%2323322c'/%3E%3Cpath d='M40 12 46 32 67 29 52 43 64 61 43 54 30 71 30 49 9 43 30 35Z' fill='%23d9f57a'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./style.css?v=1">
-  <script type="module" src="./app.js?v=1"></script>
+  <link rel="stylesheet" href="./style.css?v=2">
+  <script type="module" src="./app.js?v=2"></script>
 </head>
 <body>
   <header class="topbar">
@@ -48,6 +48,7 @@
         <div class="progress-track"><div id="progress-fill"></div></div>
         <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" id="search" placeholder="Listede bir isim ara…" aria-label="Öğrenci ara"></label>
         <ol id="roster" class="roster"></ol><p class="empty-search" id="empty-search" hidden>Bu isimde bir öğrenci bulunamadı.</p>
+        <p class="list-note" id="list-note" hidden></p>
         <div class="roster-footer"><span>Listeden seçim dışı bırakabilirsin.</span><button class="text-button" id="edit-class" aria-label="Sınıf listesini düzenle">Düzenle ↗</button></div>
       </aside>
     </div>
