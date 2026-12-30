@@ -8,8 +8,8 @@
   <meta name="description" content="Sınıfını seç, bir tuşa bas. Sınıfta rastgele öğrenci seçmenin kolay yolu.">
   <title>Rastgele · Sınıfta sıra kimde?</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='22' fill='%2323322c'/%3E%3Cpath d='M40 12 46 32 67 29 52 43 64 61 43 54 30 71 30 49 9 43 30 35Z' fill='%23d9f57a'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./style.css?v=2">
-  <script type="module" src="./app.js?v=3"></script>
+  <link rel="stylesheet" href="./style.css?v=3">
+  <script type="module" src="./app.js?v=4"></script>
 </head>
 <body>
   <header class="topbar">
@@ -23,6 +23,8 @@
       <div><p class="eyebrow"><span class="status-dot"></span> SINIFIN KÜÇÜK HEYECANI</p><h1>Bakalım, <span>sıra kimde?</span></h1><p class="subtitle">Bir tıkla seç, sözü ona bırak.</p></div>
       <div class="class-picker"><label for="class-select">BUGÜN HANGİ SINIFTAYIZ?</label><div class="class-controls"><div class="select-wrap"><span aria-hidden="true">▦</span><select id="class-select" aria-label="Sınıf seç"></select></div><button id="add-class" class="icon-button" aria-label="Yeni sınıf ekle" title="Yeni sınıf ekle">+</button></div></div>
     </section>
+
+    <section class="history-section" aria-label="Önceden seçilen öğrenciler"><div class="history-title"><span aria-hidden="true">↶</span><h2>Önceden çıkanlar</h2><span class="history-note">SON SEÇİM EN BAŞTA</span></div><div id="history" class="history"><p class="history-empty">İlk isim burada yerini bekliyor.</p></div></section>
 
     <div class="workspace">
       <section class="draw-panel" aria-label="Rastgele öğrenci seçimi">
@@ -53,7 +55,6 @@
       </aside>
     </div>
 
-    <section class="history-section"><div class="history-title"><span aria-hidden="true">↶</span><h2>Az önce seçilenler</h2><span class="history-note">SON SEÇİM EN BAŞTA</span></div><div id="history" class="history"><p class="history-empty">İlk isim burada yerini bekliyor.</p></div></section>
     <footer><span class="footer-brand">rastgele.</span><span>Herkese söz, herkese şans.</span><span class="footer-count" id="footer-count">5/D · 29 öğrenci</span></footer>
   </main>
 

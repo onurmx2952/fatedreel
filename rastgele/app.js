@@ -95,7 +95,7 @@ function render() {
   $('draw-button').disabled = busy || !active.length;
   ['class-select', 'no-repeat', 'reset', 'edit-class', 'add-class'].forEach(id => $(id).disabled = busy);
   renderRoster();
-  const history = s.history.slice(0, 6).map((name, i) => {
+  const history = s.history.map((name, i) => {
     const chip = document.createElement('span');
     chip.className = 'history-chip';
     const order = document.createElement('b');
@@ -140,7 +140,7 @@ async function draw() {
   const s = state();
   s.selected.add(name);
   s.history.unshift(name);
-  // Ekranda son altı seçim gösterilir; çok uzun oturumlarda bellek sınırlı kalır.
+  // Çok uzun oturumlarda belleği sınırla; geçmiş alanı kendi içinde kaydırılır.
   if (s.history.length > 1000) s.history.length = 1000;
   $('ticket').firstElementChild.textContent = '✦';
   $('result-kicker').textContent = 'ŞİMDİ SÖZ SENDE';
